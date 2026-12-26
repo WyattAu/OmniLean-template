@@ -20,9 +20,16 @@ requirement. Doc comments on the implementing item carry `REQ-NNN` tags.
 | REQ-T-100 | No secrets in the scaffold; `.env.example` pattern only | MUST |
 | REQ-T-101 | CI workflows run with least-privilege `permissions:` blocks | MUST |
 
+## Library (proof ABI)
+
+| ID | Requirement | Priority |
+|----|-------------|----------|
+| REQ-003 | Statement/proof separation: public guarantees live in `Omni/Contract.lean` with stable signatures; proofs live in `Omni/Private.lean` and may change freely; `Omni.lean` re-exports Contract, never Private | MUST |
+
 ## Traceability Matrix
 
 | Requirement | Check (script, test) | Property class |
 |-------------|----------------------|----------------|
+| REQ-003 | module layout: `Omni/Contract.lean` is the only new public module; `Omni.lean` imports Contract but not Private | structural |
 | REQ-T-001 | `make ci` == `.github/workflows/ci.yml` step list | structural |
 | REQ-T-002 | devcontainer postCreate + `make ci` in CI devcontainer job | integration |

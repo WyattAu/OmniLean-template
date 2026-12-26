@@ -35,6 +35,8 @@ devcontainers + VS Code. Part of the
 lean-toolchain        THE version pin (elan reads it; CI matches)
 lakefile.toml         lib (globbed Omni/) + test exe
 Omni/Basic.lean       L0 pattern: total defs + kernel-checked theorems (REQ-tagged)
+Omni/Private.lean     implementation detail: helper lemmas, unstable ABI (REQ-003)
+Omni/Contract.lean    the proof ABI: public guarantee statements, stable signatures (REQ-003)
 Test.lean             assertion runner (lake exe test)
 scripts/ + Makefile   the gates (make ci == CI)
 docs/adr/             decision log (lake layout, mathlib toggle)
@@ -48,6 +50,23 @@ docs/adr/             decision log (lake layout, mathlib toggle)
    + `rev`.
 2. CI: set the `lean-action` input `mathlib: true` (reservoir cache).
 3. First build after the toggle downloads cached oleans — budget time.
+
+## Proof ABI (REQ-003)
+
+Downstream code imports `Omni` and depends on **theorem statements**
+(their types), never proofs:
+
+- `Omni/Contract.lean` — the public interface. Changing a statement is
+  a BREAKING change (major bump); adding a theorem is minor.
+- `Omni/Private.lean` — proofs. Rename, restructure, or re-prove freely
+  (patch-level, invisible to consumers). Never re-exported from
+  `Omni.lean`.
+- The kernel re-checks every proof on every build, so the ABI cannot
+  silently rot — a guarantee is exactly as strong as the last green
+  `lake build`.
+
+This is semver for proofs: what the consumer depends on is the type of
+the theorem, and the type lives in the statement.
 
 ## Estate pointers
 
